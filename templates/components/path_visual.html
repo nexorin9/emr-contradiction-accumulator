@@ -1,0 +1,109 @@
+{# Path Visualization Component #}
+{# 使用: {% include 'components/path_visual.html' with path_data %} #}
+
+<div class="path-visual-component">
+    <canvas id="path-graph-{{ component_id | default('default') }}"></canvas>
+    <div class="path-visual-controls mt-2">
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="zoomInPathGraph()">
+            <i class="bi bi-zoom-in"></i>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="zoomOutPathGraph()">
+            <i class="bi bi-zoom-out"></i>
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="resetPathGraph()">
+            <i class="bi bi-arrow-clockwise"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+// 组件级路径可视化初始化
+function initComponentPathGraph(componentId, nodes, edges, contradictions) {
+    const container = document.querySelector(`#path-graph-${componentId}`).parentElement;
+    const canvas = document.getElementById(`path-graph-${componentId}`);
+
+    canvas.width = container.clientWidth;
+    canvas.height = 400;
+
+    const ctx = canvas.getContext('2d');
+
+    // 初始化状态
+    currentNodes = nodes || [];
+    currentEdges = edges || [];
+    currentContradictions = contradictions || [];
+    currentScale = 1;
+    translateX = 0;
+    translateY = 0;
+
+    // 绘制图
+    drawGraph(ctx, canvas, nodes, edges, contradictions);
+
+    // 缩放状态存储在 canvas dataset
+    canvas.dataset.scale = 1;
+    canvas.dataset.translateX = 0;
+    canvas.dataset.translateY = 0;
+
+    // 添加交互
+    addCanvasInteraction(ctx, canvas);
+
+    return canvas;
+}
+
+// 从 canvas dataset 获取缩放状态
+function getCanvasState(canvas) {
+    return {
+        scale: parseFloat(canvas.dataset.scale || 1),
+        translateX: parseFloat(canvas.dataset.translateX || 0),
+        translateY: parseFloat(canvas.dataset.translateY || 0)
+    };
+}
+
+// 设置 canvas 状态
+function setCanvasState(canvas, state) {
+    canvas.dataset.scale = state.scale;
+    canvas.dataset.translateX = state.translateX;
+    canvas.dataset.translateY = state.translateY;
+    currentScale = state.scale;
+    translateX = state.translateX;
+    translateY = state.translateY;
+}
+
+// 缩放
+function zoomInPathGraph() {
+    // 查找所有 canvas 元素并缩放
+    const canvases = document.querySelectorAll('canvas[id^="path-graph-"]');
+    canvases.forEach(canvas => {
+        const state = getCanvasState(canvas);
+        state.scale = Math.min(3.0, state.scale * 1.2);
+        setCanvasState(canvas, state);
+        if (canvas.getContext) {
+            drawGraph(canvas.getContext('2d'), canvas, currentNodes, currentEdges, currentContradictions);
+        }
+    });
+}
+
+function zoomOutPathGraph() {
+    const canvases = document.querySelectorAll('canvas[id^="path-graph-"]');
+    canvases.forEach(canvas => {
+        const state = getCanvasState(canvas);
+        state.scale = Math.max(0.5, state.scale * 0.8);
+        setCanvasState(canvas, state);
+        if (canvas.getContext) {
+            drawGraph(canvas.getContext('2d'), canvas, currentNodes, currentEdges, currentContradictions);
+        }
+    });
+}
+
+function resetPathGraph() {
+    const canvases = document.querySelectorAll('canvas[id^="path-graph-"]');
+    canvases.forEach(canvas => {
+        canvas.dataset.scale = 1;
+        canvas.dataset.translateX = 0;
+        canvas.dataset.translateY = 0;
+        setCanvasState(canvas, { scale: 1, translateX: 0, translateY: 0 });
+        if (canvas.getContext) {
+            drawGraph(canvas.getContext('2d'), canvas, currentNodes, currentEdges, currentContradictions);
+        }
+    });
+}
+</script>

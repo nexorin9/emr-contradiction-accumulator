@@ -1,0 +1,91 @@
+{
+  "description": "路径图测试数据 - 矛盾传播路径演示",
+  "test_cases": [
+    {
+      "id": "path_test_1",
+      "name": "简单传播路径",
+      "description": "基础的三节点传播路径：文档 -> 诊断 -> 治疗",
+      "nodes": [
+        {"id": "doc1", "type": "document", "label": "入院记录"},
+        {"id": "diag1", "type": "diagnosis", "label": "急性心肌梗死"},
+        {"id": "tx1", "type": "treatment", "label": "硝酸甘油扩冠"}
+      ],
+      "edges": [
+        {"source": "doc1", "target": "diag1", "type": "contains"},
+        {"source": "diag1", "target": "tx1", "type": "indicates"}
+      ],
+      "contradictions": [
+        {"id": "contra1", "node_id": "diag1", "type": "logical"}
+      ],
+      "expected_paths": [
+        ["doc1", "diag1", "tx1"]
+      ]
+    },
+    {
+      "id": "path_test_2",
+      "name": "复杂分支路径",
+      "description": "一个诊断影响多个治疗方案的分支路径",
+      "nodes": [
+        {"id": "doc1", "type": "document", "label": "急诊记录"},
+        {"id": "diag1", "type": "diagnosis", "label": "高血压危象"},
+        {"id": "tx1", "type": "treatment", "label": "降压药静脉推注"},
+        {"id": "tx2", "type": "treatment", "label": "心电监护"},
+        {"id": "tx3", "type": "treatment", "label": "实验室检查"}
+      ],
+      "edges": [
+        {"source": "doc1", "target": "diag1", "type": "contains"},
+        {"source": "diag1", "target": "tx1", "type": "indicates"},
+        {"source": "diag1", "target": "tx2", "type": "indicates"},
+        {"source": "diag1", "target": "tx3", "type": "indicates"}
+      ],
+      "contradictions": [
+        {"id": "contra2", "node_id": "diag1", "type": "numerical"}
+      ],
+      "expected_downstream": ["tx1", "tx2", "tx3"]
+    },
+    {
+      "id": "path_test_3",
+      "name": "多源头路径",
+      "description": "多个文档指向同一诊断的汇聚路径",
+      "nodes": [
+        {"id": "doc1", "type": "document", "label": "门诊记录"},
+        {"id": "doc2", "type": "document", "label": "急诊记录"},
+        {"id": "doc3", "type": "document", "label": "住院记录"},
+        {"id": "diag1", "type": "diagnosis", "label": "肺炎"}
+      ],
+      "edges": [
+        {"source": "doc1", "target": "diag1", "type": "supports"},
+        {"source": "doc2", "target": "diag1", "type": "confirms"},
+        {"source": "doc3", "target": "diag1", "type": "refines"}
+      ],
+      "contradictions": [
+        {"id": "contra3", "node_id": "doc2", "type": "temporal"}
+      ],
+      "expected_upstream": ["doc1", "doc3"],
+      "expected_downstream": ["diag1"]
+    },
+    {
+      "id": "path_test_4",
+      "name": "无路径情况",
+      "description": "两个不相连节点之间的路径查询",
+      "nodes": [
+        {"id": "doc1", "type": "document", "label": "眼科记录"},
+        {"id": "doc2", "type": "document", "label": "骨科记录"}
+      ],
+      "edges": [],
+      "contradictions": [],
+      "expected_path_between": null
+    }
+  ],
+  "contradiction_paths": [
+    {
+      "contradiction_id": "contra1",
+      "start_node": "diag1",
+      "all_paths": [
+        ["diag1", "tx1"],
+        ["diag1", "tx2"],
+        ["diag1", "tx3"]
+      ]
+    }
+  ]
+}

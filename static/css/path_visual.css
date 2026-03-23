@@ -1,0 +1,160 @@
+/* Path visualization component styles */
+/* 矛盾传播路径可视化组件样式 */
+
+/* 路径可视化容器 */
+.path-visual-canvas {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    overflow: auto;
+    position: relative;
+    min-height: 400px;
+    cursor: grab;
+}
+
+.path-visual-canvas:active {
+    cursor: grabbing;
+}
+
+/* 路径可视化组件 */
+.path-visual-component {
+    position: relative;
+}
+
+.path-visual-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* 缩放按钮样式 */
+.path-visual-controls button {
+    transition: all 0.2s ease;
+}
+
+.path-visual-controls button:hover {
+    transform: scale(1.1);
+}
+
+/* 路径节点提示框 */
+.path-node-tooltip {
+    position: absolute;
+    background-color: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.path-node-tooltip.show {
+    opacity: 1;
+}
+
+.path-node-tooltip strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #fff;
+}
+
+/* 矛盾节点动画 */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.contradiction-node-pulse {
+    animation: pulse 2s infinite;
+}
+
+/* 路径图图例 */
+.path-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    padding: 12px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.path-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.path-legend-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 14px;
+}
+
+.path-legend-icon.document { background-color: #6c757d; }
+.path-legend-icon.diagnosis { background-color: #6610f2; }
+.path-legend-icon.treatment { background-color: #20c997; }
+.path-legend-icon.temporal { background-color: #ffc107; color: #000; }
+.path-legend-icon.numerical { background-color: #0dcaf0; }
+.path-legend-icon.logical { background-color: #dc3545; }
+
+/* 路径统计面板 */
+.path-stat-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.path-stat-item {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.path-stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+}
+
+.path-stat-label {
+    font-size: 12px;
+    color: #6c757d;
+    margin-top: 4px;
+}
+
+/* 路径边样式 */
+.edge-causal {
+    stroke: #dc3545;
+    stroke-width: 2;
+    marker-end: url(#arrowhead-causal);
+}
+
+.edge-temporal {
+    stroke: #0dcaf0;
+    stroke-width: 1.5;
+}
+
+.edge-default {
+    stroke: #adb5bd;
+    stroke-width: 1;
+}
+
+/* SVG 箭头标记 */
+.path-visual-svg {
+    overflow: visible;
+}

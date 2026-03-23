@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}矛盾清单 - EMR 矛盾累积器{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                矛盾清单
+            </h2>
+            <div>
+                <span class="badge bg-primary me-2">总计: {{ contradictions|length }}</span>
+                <span class="badge bg-warning text-dark me-2">时间矛盾: {{ type_counts.get('TEMPORAL', 0) }}</span>
+                <span class="badge bg-info me-2">数值矛盾: {{ type_counts.get('NUMERICAL', 0) }}</span>
+                <span class="badge bg-danger">逻辑矛盾: {{ type_counts.get('LOGICAL', 0) }}</span>
+            </div>
+        </div>
+
+        {% if contradictions %}
+        <div class="accordion" id="contradictionAccordion">
+            {% for contradiction in contradictions %}
+            <div class="card mb-3 {% if contradiction.severity >= 4 %}border-danger{% elif contradiction.severity >= 3 %}border-warning{% endif %}">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link btn-sm text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}">
+                                {{ contradiction.type }} - 严重度: {{ contradiction.severity }}/5
+                            </button>
+                        </h5>
+                        {% if contradiction.impact_score >= 7 %}
+                        <span class="badge bg-danger">高风险</span>
+                        {% elif contradiction.impact_score >= 4 %}
+                        <span class="badge bg-warning text-dark">中风险</span>
+                        {% else %}
+                        <span class="badge bg-secondary">低风险</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div id="collapse{{ loop.index }}" class="accordion-collapse collapse">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="text-muted">矛盾描述</h6>
+                                <p>{{ contradiction.explanation }}</p>
+
+                                <h6 class="text-muted mt-3">传播路径</h6>
+                                <ol class="path-trail">
+                                    {% for node in contradiction.path %}
+                                    <li class="{% if node.is_mutation %}text-danger fw-bold{% endif %}">
+                                        {{ node.name }}
+                                        {% if loop.last %}<i class="bi bi-arrow-right"></i>{% endif %}
+                                    </li>
+                                    {% endfor %}
+                                </ol>
+
+                                {% if contradiction.metadata %}
+                                <h6 class="text-muted mt-3">元数据</h6>
+                                <table class="table table-sm table-striped">
+                                    {% for key, value in contradiction.metadata.items() %}
+                                    <tr>
+                                        <td class="fw-bold">{{ key }}</td>
+                                        <td>{{ value }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </table>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">风险评估</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <div class="progress-circle-large mb-2">
+                                            <span class="risk-score-large">{{ contradiction.impact_score }}</span>
+                                        </div>
+                                        <small class="text-muted">影响评分 (0-10)</small>
+                                        <div class="mt-2">
+                                            {% if contradiction.impact_score >= 7 %}
+                                            <span class="badge bg-danger px-3 py-2">极高风险</span>
+                                            {% elif contradiction.impact_score >= 5 %}
+                                            <span class="badge bg-warning text-dark px-3 py-2">高风险</span>
+                                            {% elif contradiction.impact_score >= 3 %}
+                                            <span class="badge bg-info px-3 py-2">中风险</span>
+                                            {% else %}
+                                            <span class="badge bg-success px-3 py-2">低风险</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card mt-3">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">相关信息</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <small class="text-muted">涉及文档</small>
+                                        <ul class="list-unstyled">
+                                            {% for doc in contradiction.related_documents %}
+                                            <li><i class="bi bi-file-earmark-text"></i> {{ doc }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            未发现矛盾，病历质量良好！
+        </div>
+        {% endif %}
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> 矛盾统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 bg-primary bg-opacity-10 rounded">
+                            <div class="fs-3 fw-bold">{{ contradictions|length }}</div>
+                            <div class="text-muted">总矛盾数</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 bg-danger bg-opacity-10 rounded">
+                            <div class="fs-3 fw-bold text-danger">{{ type_counts.get('LOGICAL', 0) }}</div>
+                            <div class="text-muted">逻辑矛盾</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 bg-info bg-opacity-10 rounded">
+                            <div class="fs-3 fw-bold text-info">{{ type_counts.get('NUMERICAL', 0) }}</div>
+                            <div class="text-muted">数值矛盾</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 bg-warning bg-opacity-10 rounded">
+                            <div class="fs-3 fw-bold text-warning">{{ type_counts.get('TEMPORAL', 0) }}</div>
+                            <div class="text-muted">时间矛盾</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+.path-trail {
+    padding-left: 20px;
+}
+.path-trail li {
+    margin-bottom: 5px;
+}
+.progress-circle-large {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: conic-gradient(var(--risk-color, #dc3545) 0%, #e9ecef 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+.progress-circle-large::before {
+    content: "";
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #fff;
+}
+.risk-score-large {
+    position: relative;
+    z-index: 1;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

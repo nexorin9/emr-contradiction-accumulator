@@ -1,0 +1,57 @@
+{
+  "test_cases": [
+    {
+      "name": "发热3天但第1天体温正常",
+      "description": "主诉发热3天，但体温单显示第1天体温正常（36.5℃），存在时间矛盾",
+      "text": "主诉：发热3天，咳嗽2天。\n\n体格检查：\n体温单：\n第1天：36.5℃\n第2天：38.2℃\n第3天：37.8℃",
+      "expected_contradiction": true,
+      "expected_type": "TEMPORAL"
+    },
+    {
+      "name": "发热1天且第1天体温升高",
+      "description": "主诉发热1天，体温单显示第1天体温升高（38.2℃），无时间矛盾",
+      "text": "主诉：发热1天，头痛。\n\n体格检查：\n体温单：\n第1天：38.2℃",
+      "expected_contradiction": false
+    },
+    {
+      "name": "胸痛2小时",
+      "description": "主诉胸痛2小时，无体温记录",
+      "text": "主诉：胸痛2小时，伴出汗。\n\n体格检查：\nT: 36.8℃\nP: 90次/分\nR: 20次/分\nBP: 140/90mmHg",
+      "expected_contradiction": false
+    },
+    {
+      "name": "多天症状持续但早期有记录",
+      "description": "主诉腹痛5天，体温单显示第2天有发热记录",
+      "text": "主诉：腹痛5天，伴恶心。\n\n体格检查：\n体温单：\n第1天：36.6℃\n第2天：37.9℃\n第3天：38.1℃",
+      "expected_contradiction": true,
+      "expected_type": "TEMPORAL"
+    },
+    {
+      "name": "无时间表达式",
+      "description": "文本中没有明确的时间表达式",
+      "text": "患者入院，体温正常，血压偏低。",
+      "expected_contradiction": false
+    }
+  ],
+  "integration_tests": [
+    {
+      "name": "跨文档时间矛盾",
+      "description": "EMR主诉与护理记录时间不一致",
+      "documents": [
+        {
+          "id": "emp1",
+          "type": "EMP",
+          "patient_id": "P001",
+          "content": "主诉：发热3天。入院日期：2024-01-15"
+        },
+        {
+          "id": "nursing1",
+          "type": "NURSING",
+          "patient_id": "P001",
+          "content": "护理记录：2024-01-14 体温正常，患者主诉昨日开始发热。"
+        }
+      ],
+      "expected_contradiction_count": 1
+    }
+  ]
+}

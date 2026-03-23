@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}传播路径可视化 - EMR 矛盾累积器{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/path_visual.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="bi bi-link-45deg"></i>
+                矛盾传播路径可视化
+            </h2>
+            <div>
+                <button id="btn-zoom-in" class="btn btn-sm btn-outline-primary me-2">
+                    <i class="bi bi-zoom-in"></i> 放大
+                </button>
+                <button id="btn-zoom-out" class="btn btn-sm btn-outline-primary me-2">
+                    <i class="bi bi-zoom-out"></i> 缩小
+                </button>
+                <button id="btn-reset" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise"></i> 重置
+                </button>
+            </div>
+        </div>
+
+        <!-- 患者信息卡片 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">患者信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <small class="text-muted">患者ID</small>
+                        <p class="fw-bold">{{ patient_id }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">分析时间</small>
+                        <p class="fw-bold">{{ analysis_time }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">总文档数</small>
+                        <p class="fw-bold">{{ document_count }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted">矛盾总数</small>
+                        <p class="fw-bold">{{ contradiction_count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 可视化画布 -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-diagram-3"></i>
+                    传播路径图
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div id="path-visual-container" class="path-visual-canvas">
+                    <canvas id="path-graph"></canvas>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="row text-center">
+                    <div class="col">
+                        <i class="bi bi-file-earmark-text"></i> 事件节点
+                    </div>
+                    <div class="col">
+                        <i class="bi bi-exclamation-triangle text-warning"></i> 时间矛盾
+                    </div>
+                    <div class="col">
+                        <i class="bi bi-calculator text-info"></i> 数值矛盾
+                    </div>
+                    <div class="col">
+                        <i class="bi bi-x-octagon text-danger"></i> 逻辑矛盾
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图例说明 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">图例说明</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted">节点类型</h6>
+                        <ul>
+                            <li><span class="badge bg-secondary">灰色</span> 事件节点（文档、医嘱、检验等）</li>
+                            <li><span class="badge bg-warning text-dark">黄色</span> 时间矛盾节点</li>
+                            <li><span class="badge bg-info">蓝色</span> 数值矛盾节点</li>
+                            <li><span class="badge bg-danger">红色</span> 逻辑矛盾节点</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">连接关系</h6>
+                        <ul>
+                            <li><span class="badge bg-light text-dark border">实线</span> 时间关系（先后顺序）</li>
+                            <li><span class="badge bg-light text-danger border">箭头</span> 因果关系</li>
+                        </ul>
+                        <h6 class="text-muted mt-2">路径追踪</h6>
+                        <p class="small text-muted">
+                    点击事件节点可查看详细信息，矛盾节点可点击展开传播路径。
+                    </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 矛盾统计 -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">路径统计</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="p-2 bg-light rounded">
+                            <div class="fs-5 fw-bold">{{ max_path_length }}</div>
+                            <div class="text-muted">最长传播路径</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-2 bg-light rounded">
+                            <div class="fs-5 fw-bold">{{ affected_events }}</div>
+                            <div class="text-muted">受影响事件数</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-2 bg-light rounded">
+                            <div class="fs-5 fw-bold">{{ contradiction_count }}</div>
+                            <div class="text-muted">总矛盾数</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-2 bg-light rounded">
+                            <div class="fs-5 fw-bold">{{ high_risk_count }}</div>
+                            <div class="text-muted">高风险矛盾</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/path_data.js') }}"></script>
+<script src="{{ url_for('static', filename='js/path_visual.js') }}"></script>
+<script>
+// 初始化路径可视化
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('path-graph');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('path-visual-container');
+
+        // 设置画布大小
+        canvas.width = container.clientWidth;
+        canvas.height = 600;
+
+        // 从服务器获取数据（如果提供了 report_id）
+        const searchParams = new URLSearchParams(window.location.search);
+        const reportId = searchParams.get('report_id');
+
+        if (reportId) {
+            // 从 API 加载数据
+            fetch(`/report/${reportId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.report) {
+                        visualizePathFromReport(data.report, ctx, canvas);
+                    } else {
+                        useExampleData(ctx, canvas);
+                    }
+                })
+                .catch(() => useExampleData(ctx, canvas));
+        } else {
+            // 使用示例数据
+            useExampleData(ctx, canvas);
+        }
+    }
+
+    // 按钮事件
+    document.getElementById('btn-zoom-in').addEventListener('click', function() {
+        zoomInPathGraph();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', function() {
+        zoomOutPathGraph();
+    });
+    document.getElementById('btn-reset').addEventListener('click', function() {
+        resetPathGraph();
+    });
+
+    // 窗口大小改变
+    window.addEventListener('resize', function() {
+        const canvas = document.getElementById('path-graph');
+        const container = document.getElementById('path-visual-container');
+        canvas.width = container.clientWidth;
+        redrawPathGraph();
+    });
+});
+
+// 从报告数据可视化
+function visualizePathFromReport(report, ctx, canvas) {
+    const nodes = [];
+    const edges = [];
+    const contradictions = [];
+
+    // 从 path_graph 中提取节点
+    const pathGraph = report.path_graph || {};
+    const graphNodes = pathGraph.nodes || {};
+
+    for (const [nodeId, nodeData] of Object.entries(graphNodes)) {
+        nodes.push({
+            id: nodeId,
+            type: nodeData.type || 'document',
+            label: nodeData.label || nodeId,
+            x: 200 + (Math.random() * 200),
+            y: 150 + (Math.random() * 300)
+        });
+    }
+
+    // 从 path_graph 中提取边
+    const graphEdges = pathGraph.edges || [];
+    graphEdges.forEach(edge => {
+        edges.push({
+            source: edge.source,
+            target: edge.target,
+            type: edge.type || 'causal'
+        });
+    });
+
+    // 添加矛盾节点
+    (report.contradictions || []).forEach((contra, index) => {
+        nodes.push({
+            id: contra.id || `contra_${index}`,
+            type: 'contradiction',
+            label: contra.type ? `${contra.type.substring(0, 4)}` : `矛盾${index + 1}`,
+            x: 500,
+            y: 100 + index * 80,
+            isContradiction: true
+        });
+
+        contradictions.push({
+            id: contra.id || `contra_${index}`,
+            type: contra.type,
+            node_id: contra.id || `contra_${index}`
+        });
+
+        // 添加边：文档 -> 矛盾
+        if (contra.path && contra.path.length > 0) {
+            edges.push({
+                source: contra.path[0],
+                target: contra.id || `contra_${index}`,
+                type: 'contains',
+                weight: 1
+            });
+        }
+    });
+
+    // 初始化可视化
+    initPathVisualizationWithState(ctx, canvas, nodes, edges, contradictions);
+}
+
+// 使用示例数据
+function useExampleData(ctx, canvas) {
+    const data = PathData.exampleCardiacPatient;
+    initPathVisualizationWithState(ctx, canvas, data.nodes, data.edges, data.contradictions);
+}
+
+// 路径统计信息
+function updatePathStatistics(report) {
+    const stats = {
+        maxPathLength: report.path_graph?.max_path_length || 0,
+        affectedEvents: report.path_graph?.affected_events || 0,
+        contradictionCount: report.contradiction_count || 0,
+        highRiskCount: report.path_graph?.high_risk_count || 0
+    };
+
+    // 更新 DOM
+    document.querySelectorAll('[data-stat="max-path-length"]').forEach(el => {
+        el.textContent = stats.maxPathLength;
+    });
+    document.querySelectorAll('[data-stat="affected-events"]').forEach(el => {
+        el.textContent = stats.affectedEvents;
+    });
+    document.querySelectorAll('[data-stat="contradiction-count"]').forEach(el => {
+        el.textContent = stats.contradictionCount;
+    });
+    document.querySelectorAll('[data-stat="high-risk-count"]').forEach(el => {
+        el.textContent = stats.highRiskCount;
+    });
+}
+</script>
+{% endblock %}

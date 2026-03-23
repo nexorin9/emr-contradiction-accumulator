@@ -1,0 +1,119 @@
+{
+  "test_cases": [
+    {
+      "name": "高血压危象案例",
+      "description": "血压180/110mmHg但医嘱未见紧急降压处理",
+      "patient_id": "P001",
+      "documents": [
+        {
+          "id": "EMP001",
+          "type": "EMP",
+          "content": "主诉：头痛2天，加重1小时。\n\n体格检查：血压：180/110mmHg，体温：36.8℃，心率：92bpm。\n\n初步诊断：高血压病3级"
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORDER001",
+          "type": "ORDER",
+          "content": "医嘱：普通饮食，监测生命体征，硝苯地平10mg 口服 QD"
+        }
+      ],
+      "expected_contradictions": 1,
+      "contradiction_type": "NUMERICAL",
+      "details": "血压达到高血压危象水平（收缩压≥180或舒张压≥110），但医嘱未使用紧急降压药物"
+    },
+    {
+      "name": "发热无退烧处理案例",
+      "description": "体温38.5℃但医嘱未见退烧处理",
+      "patient_id": "P002",
+      "documents": [
+        {
+          "id": "EMP002",
+          "type": "EMP",
+          "content": "主诉：发热3天，咳嗽2天。\n\n体格检查：体温：38.5℃，咽部充血，双肺呼吸音粗。\n\n初步诊断：急性上呼吸道感染"
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORDER002",
+          "type": "ORDER",
+          "content": "医嘱：头孢呋辛1.5g 静滴 BID，芦荟含片 2片 口服 TID"
+        }
+      ],
+      "expected_contradictions": 1,
+      "contradiction_type": "NUMERICAL",
+      "details": "体温超过38℃且有发热症状，但医嘱未見退烧药物（退烧、降温、冰袋等）"
+    },
+    {
+      "name": "心动过速案例",
+      "description": "心率110bpm但医嘱未见减慢心率处理",
+      "patient_id": "P003",
+      "documents": [
+        {
+          "id": "EMP003",
+          "type": "EMP",
+          "content": "主诉：心悸2小时。\n\n体格检查：血压：125/80mmHg，体温：36.5℃，心率：110bpm。\n\n初步诊断：窦性心动过速"
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORDER003",
+          "type": "ORDER",
+          "content": "医嘱：休息，监测心率，补充电解质"
+        }
+      ],
+      "expected_contradictions": 1,
+      "contradiction_type": "NUMERICAL",
+      "details": "心率超过100bpm（心动过速），但医嘱未見减慢心率药物（美托洛尔、艾司洛尔等）"
+    },
+    {
+      "name": "多指标异常案例",
+      "description": "血压、体温、心率多个指标异常",
+      "patient_id": "P004",
+      "documents": [
+        {
+          "id": "EMP004",
+          "type": "EMP",
+          "content": "主诉：胸痛3小时，伴大汗。\n\n体格检查：血压：155/95mmHg，体温：38.8℃，心率：115bpm。\n\n初步诊断：冠心病 急性冠脉综合征"
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORDER004",
+          "type": "ORDER",
+          "content": "医嘱：吸氧，心电监护，阿司匹林100mg 口服 QS"
+        }
+      ],
+      "expected_contradictions": 2,
+      "contradiction_type": "NUMERICAL",
+      "details": "体温38.8℃发热无退烧处理，心率115bpm心动过速无减慢处理"
+    },
+    {
+      "name": "正常生命体征案例",
+      "description": "生命体征均在正常范围，无矛盾",
+      "patient_id": "P005",
+      "documents": [
+        {
+          "id": "EMP005",
+          "type": "EMP",
+          "content": "主诉：轻度头痛1天。\n\n体格检查：血压：125/80mmHg，体温：36.6℃，心率：78bpm。\n\n初步诊断：紧张性头痛"
+        }
+      ],
+      "orders": [
+        {
+          "id": "ORDER005",
+          "type": "ORDER",
+          "content": "医嘱：休息，布洛芬 0.2g 口服 PRN"
+        }
+      ],
+      "expected_contradictions": 0,
+      "contradiction_type": null,
+      "details": "所有生命体征正常，医嘱匹配合理"
+    }
+  ],
+  "summary": {
+    "total_test_cases": 5,
+    "purpose": "数值矛盾检测器测试数据集",
+    "created_date": "2026-03-23"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "patient_id": "combined",
+  "document_count": 13,
+  "contradiction_count": 4,
+  "risk_score": 7.6,
+  "max_severity": 5,
+  "contradictions": [
+    {
+      "id": "NUM_BP_HIGH",
+      "type": "NUMERICAL",
+      "severity": 5,
+      "path": [
+        "医嘱"
+      ],
+      "impact_score": 8.0,
+      "explanation": "血压180.0/110.0mmHg（高血压危象），但医嘱未见紧急降压处理"
+    },
+    {
+      "id": "NUM_HR_TACHY",
+      "type": "NUMERICAL",
+      "severity": 3,
+      "path": [
+        "医嘱"
+      ],
+      "impact_score": 4.5,
+      "explanation": "心率110.0bpm（心动过速），但医嘱未见减慢心率处理"
+    },
+    {
+      "id": "NUM_BP_ELEVATED",
+      "type": "NUMERICAL",
+      "severity": 3,
+      "path": [
+        "医嘱"
+      ],
+      "impact_score": 4.5,
+      "explanation": "血压140.0/85.0mmHg（高血压），但医嘱未见降压药物"
+    },
+    {
+      "id": "NUM_TEMP_FEVER",
+      "type": "NUMERICAL",
+      "severity": 3,
+      "path": [
+        "医嘱"
+      ],
+      "impact_score": 4.0,
+      "explanation": "体温38.2℃（发热），但医嘱未见退烧处理"
+    }
+  ],
+  "path_graph": {
+    "nodes": {
+      "combined": {
+        "id": "combined",
+        "type": "patient",
+        "label": "Patient: combined",
+        "contradictions": []
+      },
+      "NUM_BP_HIGH": {
+        "id": "NUM_BP_HIGH",
+        "type": "contradiction",
+        "label": "NUMERICAL: 5",
+        "contradictions": []
+      },
+      "NUM_HR_TACHY": {
+        "id": "NUM_HR_TACHY",
+        "type": "contradiction",
+        "label": "NUMERICAL: 3",
+        "contradictions": []
+      },
+      "NUM_BP_ELEVATED": {
+        "id": "NUM_BP_ELEVATED",
+        "type": "contradiction",
+        "label": "NUMERICAL: 3",
+        "contradictions": []
+      },
+      "NUM_TEMP_FEVER": {
+        "id": "NUM_TEMP_FEVER",
+        "type": "contradiction",
+        "label": "NUMERICAL: 3",
+        "contradictions": []
+      }
+    },
+    "edges": [
+      {
+        "source": "combined",
+        "target": "NUM_BP_HIGH",
+        "type": "contains"
+      },
+      {
+        "source": "combined",
+        "target": "NUM_HR_TACHY",
+        "type": "contains"
+      },
+      {
+        "source": "combined",
+        "target": "NUM_BP_ELEVATED",
+        "type": "contains"
+      },
+      {
+        "source": "combined",
+        "target": "NUM_TEMP_FEVER",
+        "type": "contains"
+      }
+    ]
+  },
+  "metadata": {
+    "risk_details": {
+      "total_contradictions": 4,
+      "overall_risk_score": 7.6,
+      "risk_level": "极高",
+      "max_severity": 5,
+      "contradiction_breakdown": [
+        {
+          "type": "NUMERICAL",
+          "count": 4,
+          "percentage": 100.0
+        }
+      ],
+      "top_contradictions": [
+        {
+          "id": "NUM_BP_HIGH",
+          "type": "NUMERICAL",
+          "severity": 5,
+          "score": 6.3,
+          "explanation": "血压180.0/110.0mmHg（高血压危象），但医嘱未见紧急降压处理"
+        },
+        {
+          "id": "NUM_HR_TACHY",
+          "type": "NUMERICAL",
+          "severity": 3,
+          "score": 4.3,
+          "explanation": "心率110.0bpm（心动过速），但医嘱未见减慢心率处理"
+        },
+        {
+          "id": "NUM_BP_ELEVATED",
+          "type": "NUMERICAL",
+          "severity": 3,
+          "score": 4.3,
+          "explanation": "血压140.0/85.0mmHg（高血压），但医嘱未见降压药物"
+        },
+        {
+          "id": "NUM_TEMP_FEVER",
+          "type": "NUMERICAL",
+          "severity": 3,
+          "score": 4.3,
+          "explanation": "体温38.2℃（发热），但医嘱未见退烧处理"
+        }
+      ],
+      "severity_distribution": {
+        "high_severity_count": 1,
+        "medium_severity_count": 3,
+        "low_severity_count": 0
+      }
+    }
+  },
+  "timestamp": "2026-03-23T18:55:29.744233"
+}
